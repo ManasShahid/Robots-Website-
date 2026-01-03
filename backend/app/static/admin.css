@@ -1,0 +1,12 @@
+body {
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+textarea {
+  resize: vertical;
+}
+
+table th,
+table td {
+  vertical-align: top;
+}

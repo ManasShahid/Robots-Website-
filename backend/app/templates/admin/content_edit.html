@@ -1,0 +1,631 @@
+{% extends "admin/base.html" %}
+{% block title %}Edit {{ key }}{% endblock %}
+
+{% block content %}
+<div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+  <div>
+    <p class="text-xs uppercase tracking-[0.35em] text-cyan-200">Editing</p>
+    <h1 class="text-2xl font-semibold text-white">{{ key }}</h1>
+    <p class="mt-2 text-sm text-slate-400">Update homepage content and save changes instantly.</p>
+  </div>
+  <a href="/admin" class="text-sm text-slate-300 hover:text-white">Back to dashboard</a>
+</div>
+
+{% if saved %}
+<div class="mt-4 rounded-2xl border border-emerald-500/40 bg-emerald-500/10 p-3 text-sm text-emerald-200">
+  Changes saved successfully.
+</div>
+{% endif %}
+
+<form id="content-form" class="mt-8 space-y-8" method="post" enctype="multipart/form-data">
+  <input type="hidden" name="action" id="action-input" value="" />
+  <input type="hidden" name="index" id="index-input" value="" />
+
+  {% if key == "hero" %}
+  <div class="rounded-3xl border border-white/10 bg-white/5 p-6">
+    <h2 class="text-lg font-semibold text-white">Hero content</h2>
+    <div class="mt-4 grid gap-4 md:grid-cols-2">
+      <div>
+        <label class="text-xs uppercase tracking-[0.3em] text-slate-400">Badge text</label>
+        <input name="badge_text" value="{{ data.get('badge_text', '') }}"
+          class="mt-2 w-full rounded-xl border border-white/10 bg-slate-950/80 px-4 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-400/60" />
+      </div>
+      <div>
+        <label class="text-xs uppercase tracking-[0.3em] text-slate-400">Headline</label>
+        <input name="headline" value="{{ data.get('headline', '') }}"
+          class="mt-2 w-full rounded-xl border border-white/10 bg-slate-950/80 px-4 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-400/60" />
+      </div>
+      <div class="md:col-span-2">
+        <label class="text-xs uppercase tracking-[0.3em] text-slate-400">Subheadline</label>
+        <textarea name="subheadline" rows="3"
+          class="mt-2 w-full rounded-xl border border-white/10 bg-slate-950/80 px-4 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-400/60">{{ data.get('subheadline', '') }}</textarea>
+      </div>
+      <div>
+        <label class="text-xs uppercase tracking-[0.3em] text-slate-400">Primary CTA label</label>
+        <input name="primary_cta_label" value="{{ data.get('primary_cta_label', '') }}"
+          class="mt-2 w-full rounded-xl border border-white/10 bg-slate-950/80 px-4 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-400/60" />
+      </div>
+      <div>
+        <label class="text-xs uppercase tracking-[0.3em] text-slate-400">Primary CTA URL</label>
+        <input name="primary_cta_url" value="{{ data.get('primary_cta_url', '') }}"
+          class="mt-2 w-full rounded-xl border border-white/10 bg-slate-950/80 px-4 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-400/60" />
+      </div>
+      <div>
+        <label class="text-xs uppercase tracking-[0.3em] text-slate-400">Secondary CTA label</label>
+        <input name="secondary_cta_label" value="{{ data.get('secondary_cta_label', '') }}"
+          class="mt-2 w-full rounded-xl border border-white/10 bg-slate-950/80 px-4 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-400/60" />
+      </div>
+      <div>
+        <label class="text-xs uppercase tracking-[0.3em] text-slate-400">Secondary CTA URL</label>
+        <input name="secondary_cta_url" value="{{ data.get('secondary_cta_url', '') }}"
+          class="mt-2 w-full rounded-xl border border-white/10 bg-slate-950/80 px-4 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-400/60" />
+      </div>
+      <div class="md:col-span-2">
+        <label class="text-xs uppercase tracking-[0.3em] text-slate-400">Hero image URL</label>
+        <input name="image_url" value="{{ data.get('image_url', '') }}"
+          class="mt-2 w-full rounded-xl border border-white/10 bg-slate-950/80 px-4 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-400/60" />
+        <div class="mt-2 flex flex-col gap-2 text-xs text-slate-500">
+          <span>Upload new image (optional)</span>
+          <input type="file" name="image_file" />
+          {% if data.get('image_url') %}
+          <a class="text-cyan-300 hover:underline" href="{{ data.get('image_url') }}" target="_blank">View current image</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {% elif key == "features" %}
+  <div class="rounded-3xl border border-white/10 bg-white/5 p-6">
+    <h2 class="text-lg font-semibold text-white">Features</h2>
+    <p class="mt-1 text-sm text-slate-400">List six core capabilities and icon names.</p>
+    <div class="mt-4 space-y-4">
+      {% for item in data.get('items', []) %}
+      <div class="rounded-2xl border border-white/10 bg-slate-950/50 p-4">
+        <div class="flex items-center justify-between">
+          <p class="text-sm font-semibold text-white">Feature {{ loop.index }}</p>
+          <div class="flex gap-2">
+            <button type="button" onclick="setAction('move_up', {{ loop.index0 }})"
+              class="text-xs uppercase tracking-[0.2em] text-slate-300">Up</button>
+            <button type="button" onclick="setAction('move_down', {{ loop.index0 }})"
+              class="text-xs uppercase tracking-[0.2em] text-slate-300">Down</button>
+            <button type="button" onclick="setAction('remove', {{ loop.index0 }})"
+              class="text-xs uppercase tracking-[0.2em] text-red-200">Remove</button>
+          </div>
+        </div>
+        <div class="mt-3 grid gap-4 md:grid-cols-3">
+          <input name="items-{{ loop.index0 }}-title" value="{{ item.title }}"
+            class="rounded-xl border border-white/10 bg-slate-950/80 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-400/60"
+            placeholder="Title" />
+          <textarea name="items-{{ loop.index0 }}-description" rows="2"
+            class="rounded-xl border border-white/10 bg-slate-950/80 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-400/60"
+            placeholder="Description">{{ item.description }}</textarea>
+          <input name="items-{{ loop.index0 }}-icon" value="{{ item.icon }}"
+            class="rounded-xl border border-white/10 bg-slate-950/80 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-400/60"
+            placeholder="Lucide icon name" />
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    <button type="button" onclick="setAction('add', null)"
+      class="mt-4 rounded-full border border-white/10 px-4 py-2 text-xs uppercase tracking-[0.3em] text-slate-200 hover:border-white/30">
+      Add feature
+    </button>
+  </div>
+
+  {% elif key == "use_cases" %}
+  <div class="rounded-3xl border border-white/10 bg-white/5 p-6">
+    <h2 class="text-lg font-semibold text-white">Use cases</h2>
+    <div class="mt-4 space-y-4">
+      {% for item in data.get('items', []) %}
+      <div class="rounded-2xl border border-white/10 bg-slate-950/50 p-4">
+        <div class="flex items-center justify-between">
+          <p class="text-sm font-semibold text-white">Use case {{ loop.index }}</p>
+          <div class="flex gap-2">
+            <button type="button" onclick="setAction('move_up', {{ loop.index0 }})" class="text-xs uppercase tracking-[0.2em] text-slate-300">Up</button>
+            <button type="button" onclick="setAction('move_down', {{ loop.index0 }})" class="text-xs uppercase tracking-[0.2em] text-slate-300">Down</button>
+            <button type="button" onclick="setAction('remove', {{ loop.index0 }})" class="text-xs uppercase tracking-[0.2em] text-red-200">Remove</button>
+          </div>
+        </div>
+        <div class="mt-3 grid gap-4 md:grid-cols-3">
+          <input name="items-{{ loop.index0 }}-title" value="{{ item.title }}"
+            class="rounded-xl border border-white/10 bg-slate-950/80 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-400/60"
+            placeholder="Title" />
+          <textarea name="items-{{ loop.index0 }}-description" rows="2"
+            class="rounded-xl border border-white/10 bg-slate-950/80 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-400/60"
+            placeholder="Description">{{ item.description }}</textarea>
+          <input name="items-{{ loop.index0 }}-icon" value="{{ item.icon }}"
+            class="rounded-xl border border-white/10 bg-slate-950/80 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-400/60"
+            placeholder="Lucide icon name" />
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    <button type="button" onclick="setAction('add', null)"
+      class="mt-4 rounded-full border border-white/10 px-4 py-2 text-xs uppercase tracking-[0.3em] text-slate-200 hover:border-white/30">
+      Add use case
+    </button>
+  </div>
+
+  {% elif key == "metrics" %}
+  <div class="rounded-3xl border border-white/10 bg-white/5 p-6">
+    <h2 class="text-lg font-semibold text-white">Metrics</h2>
+    <div class="mt-4 space-y-4">
+      {% for item in data.get('items', []) %}
+      <div class="rounded-2xl border border-white/10 bg-slate-950/50 p-4">
+        <div class="flex items-center justify-between">
+          <p class="text-sm font-semibold text-white">Metric {{ loop.index }}</p>
+          <div class="flex gap-2">
+            <button type="button" onclick="setAction('move_up', {{ loop.index0 }})" class="text-xs uppercase tracking-[0.2em] text-slate-300">Up</button>
+            <button type="button" onclick="setAction('move_down', {{ loop.index0 }})" class="text-xs uppercase tracking-[0.2em] text-slate-300">Down</button>
+            <button type="button" onclick="setAction('remove', {{ loop.index0 }})" class="text-xs uppercase tracking-[0.2em] text-red-200">Remove</button>
+          </div>
+        </div>
+        <div class="mt-3 grid gap-4 md:grid-cols-3">
+          <input name="items-{{ loop.index0 }}-label" value="{{ item.label }}"
+            class="rounded-xl border border-white/10 bg-slate-950/80 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-400/60"
+            placeholder="Label" />
+          <input name="items-{{ loop.index0 }}-value" value="{{ item.value }}"
+            class="rounded-xl border border-white/10 bg-slate-950/80 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-400/60"
+            placeholder="Value" />
+          <input name="items-{{ loop.index0 }}-note" value="{{ item.note }}"
+            class="rounded-xl border border-white/10 bg-slate-950/80 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-400/60"
+            placeholder="Note" />
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    <button type="button" onclick="setAction('add', null)"
+      class="mt-4 rounded-full border border-white/10 px-4 py-2 text-xs uppercase tracking-[0.3em] text-slate-200 hover:border-white/30">
+      Add metric
+    </button>
+  </div>
+
+  {% elif key == "safety" %}
+  <div class="rounded-3xl border border-white/10 bg-white/5 p-6">
+    <h2 class="text-lg font-semibold text-white">Safety and compliance badges</h2>
+    <div class="mt-4 space-y-4">
+      {% for item in data.get('items', []) %}
+      <div class="rounded-2xl border border-white/10 bg-slate-950/50 p-4">
+        <div class="flex items-center justify-between">
+          <p class="text-sm font-semibold text-white">Badge {{ loop.index }}</p>
+          <div class="flex gap-2">
+            <button type="button" onclick="setAction('move_up', {{ loop.index0 }})" class="text-xs uppercase tracking-[0.2em] text-slate-300">Up</button>
+            <button type="button" onclick="setAction('move_down', {{ loop.index0 }})" class="text-xs uppercase tracking-[0.2em] text-slate-300">Down</button>
+            <button type="button" onclick="setAction('remove', {{ loop.index0 }})" class="text-xs uppercase tracking-[0.2em] text-red-200">Remove</button>
+          </div>
+        </div>
+        <div class="mt-3 grid gap-4 md:grid-cols-2">
+          <input name="items-{{ loop.index0 }}-title" value="{{ item.title }}"
+            class="rounded-xl border border-white/10 bg-slate-950/80 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-400/60"
+            placeholder="Standard" />
+          <input name="items-{{ loop.index0 }}-detail" value="{{ item.detail }}"
+            class="rounded-xl border border-white/10 bg-slate-950/80 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-400/60"
+            placeholder="Detail" />
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    <button type="button" onclick="setAction('add', null)"
+      class="mt-4 rounded-full border border-white/10 px-4 py-2 text-xs uppercase tracking-[0.3em] text-slate-200 hover:border-white/30">
+      Add badge
+    </button>
+  </div>
+
+  {% elif key == "trusted_by" %}
+  <div class="rounded-3xl border border-white/10 bg-white/5 p-6">
+    <h2 class="text-lg font-semibold text-white">Trusted by logos</h2>
+    <div class="mt-4 space-y-4">
+      {% for item in data.get('items', []) %}
+      <div class="rounded-2xl border border-white/10 bg-slate-950/50 p-4">
+        <div class="flex items-center justify-between">
+          <p class="text-sm font-semibold text-white">Logo {{ loop.index }}</p>
+          <div class="flex gap-2">
+            <button type="button" onclick="setAction('move_up', {{ loop.index0 }})" class="text-xs uppercase tracking-[0.2em] text-slate-300">Up</button>
+            <button type="button" onclick="setAction('move_down', {{ loop.index0 }})" class="text-xs uppercase tracking-[0.2em] text-slate-300">Down</button>
+            <button type="button" onclick="setAction('remove', {{ loop.index0 }})" class="text-xs uppercase tracking-[0.2em] text-red-200">Remove</button>
+          </div>
+        </div>
+        <div class="mt-3 grid gap-4 md:grid-cols-2">
+          <input name="items-{{ loop.index0 }}-name" value="{{ item.name }}"
+            class="rounded-xl border border-white/10 bg-slate-950/80 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-400/60"
+            placeholder="Company name" />
+          <div class="space-y-2">
+            <input name="items-{{ loop.index0 }}-logo_url" value="{{ item.logo_url }}"
+              class="w-full rounded-xl border border-white/10 bg-slate-950/80 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-400/60"
+              placeholder="Logo URL (optional)" />
+            <input type="file" name="items-{{ loop.index0 }}-logo_file" />
+            {% if item.logo_url %}
+            <a class="text-xs text-cyan-300 hover:underline" href="{{ item.logo_url }}" target="_blank">View current</a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    <button type="button" onclick="setAction('add', null)"
+      class="mt-4 rounded-full border border-white/10 px-4 py-2 text-xs uppercase tracking-[0.3em] text-slate-200 hover:border-white/30">
+      Add logo
+    </button>
+  </div>
+
+  {% elif key == "testimonials" %}
+  <div class="rounded-3xl border border-white/10 bg-white/5 p-6">
+    <h2 class="text-lg font-semibold text-white">Testimonials</h2>
+    <div class="mt-4 space-y-4">
+      {% for item in data.get('items', []) %}
+      <div class="rounded-2xl border border-white/10 bg-slate-950/50 p-4">
+        <div class="flex items-center justify-between">
+          <p class="text-sm font-semibold text-white">Testimonial {{ loop.index }}</p>
+          <div class="flex gap-2">
+            <button type="button" onclick="setAction('move_up', {{ loop.index0 }})" class="text-xs uppercase tracking-[0.2em] text-slate-300">Up</button>
+            <button type="button" onclick="setAction('move_down', {{ loop.index0 }})" class="text-xs uppercase tracking-[0.2em] text-slate-300">Down</button>
+            <button type="button" onclick="setAction('remove', {{ loop.index0 }})" class="text-xs uppercase tracking-[0.2em] text-red-200">Remove</button>
+          </div>
+        </div>
+        <div class="mt-3 grid gap-4 md:grid-cols-2">
+          <textarea name="items-{{ loop.index0 }}-quote" rows="3"
+            class="rounded-xl border border-white/10 bg-slate-950/80 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-400/60"
+            placeholder="Quote">{{ item.quote }}</textarea>
+          <div class="space-y-3">
+            <input name="items-{{ loop.index0 }}-name" value="{{ item.name }}"
+              class="w-full rounded-xl border border-white/10 bg-slate-950/80 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-400/60"
+              placeholder="Name" />
+            <input name="items-{{ loop.index0 }}-role" value="{{ item.role }}"
+              class="w-full rounded-xl border border-white/10 bg-slate-950/80 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-400/60"
+              placeholder="Role" />
+            <input name="items-{{ loop.index0 }}-company" value="{{ item.company }}"
+              class="w-full rounded-xl border border-white/10 bg-slate-950/80 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-400/60"
+              placeholder="Company" />
+            <input name="items-{{ loop.index0 }}-avatar_url" value="{{ item.avatar_url }}"
+              class="w-full rounded-xl border border-white/10 bg-slate-950/80 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-400/60"
+              placeholder="Avatar URL (optional)" />
+            <input type="file" name="items-{{ loop.index0 }}-avatar_file" />
+            {% if item.avatar_url %}
+            <a class="text-xs text-cyan-300 hover:underline" href="{{ item.avatar_url }}" target="_blank">View current</a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    <button type="button" onclick="setAction('add', null)"
+      class="mt-4 rounded-full border border-white/10 px-4 py-2 text-xs uppercase tracking-[0.3em] text-slate-200 hover:border-white/30">
+      Add testimonial
+    </button>
+  </div>
+
+  {% elif key == "models" %}
+  <div class="rounded-3xl border border-white/10 bg-white/5 p-6">
+    <h2 class="text-lg font-semibold text-white">Robot models</h2>
+    <p class="mt-1 text-sm text-slate-400">Highlights and specs are line-separated lists.</p>
+    <div class="mt-4 space-y-4">
+      {% for item in data.get('items', []) %}
+      <div class="rounded-2xl border border-white/10 bg-slate-950/50 p-4">
+        <div class="flex items-center justify-between">
+          <p class="text-sm font-semibold text-white">Model {{ loop.index }}</p>
+          <div class="flex gap-2">
+            <button type="button" onclick="setAction('move_up', {{ loop.index0 }})" class="text-xs uppercase tracking-[0.2em] text-slate-300">Up</button>
+            <button type="button" onclick="setAction('move_down', {{ loop.index0 }})" class="text-xs uppercase tracking-[0.2em] text-slate-300">Down</button>
+            <button type="button" onclick="setAction('remove', {{ loop.index0 }})" class="text-xs uppercase tracking-[0.2em] text-red-200">Remove</button>
+          </div>
+        </div>
+        <div class="mt-3 grid gap-4 md:grid-cols-2">
+          <input name="items-{{ loop.index0 }}-name" value="{{ item.name }}"
+            class="rounded-xl border border-white/10 bg-slate-950/80 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-400/60"
+            placeholder="Name" />
+          <input name="items-{{ loop.index0 }}-tagline" value="{{ item.tagline }}"
+            class="rounded-xl border border-white/10 bg-slate-950/80 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-400/60"
+            placeholder="Tagline" />
+          <textarea name="items-{{ loop.index0 }}-description" rows="3"
+            class="md:col-span-2 rounded-xl border border-white/10 bg-slate-950/80 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-400/60"
+            placeholder="Description">{{ item.description }}</textarea>
+          <div>
+            <label class="text-xs uppercase tracking-[0.3em] text-slate-400">Highlights</label>
+            <textarea name="items-{{ loop.index0 }}-highlights" rows="4"
+              class="mt-2 w-full rounded-xl border border-white/10 bg-slate-950/80 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-400/60"
+              placeholder="One highlight per line">{% for highlight in item.highlights %}{{ highlight }}{% if not loop.last %}&#10;{% endif %}{% endfor %}</textarea>
+          </div>
+          <div>
+            <label class="text-xs uppercase tracking-[0.3em] text-slate-400">Specs</label>
+            <textarea name="items-{{ loop.index0 }}-specs" rows="4"
+              class="mt-2 w-full rounded-xl border border-white/10 bg-slate-950/80 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-400/60"
+              placeholder="Label: Value">{% for spec in item.specs %}{{ spec.label }}: {{ spec.value }}{% if not loop.last %}&#10;{% endif %}{% endfor %}</textarea>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    <button type="button" onclick="setAction('add', null)"
+      class="mt-4 rounded-full border border-white/10 px-4 py-2 text-xs uppercase tracking-[0.3em] text-slate-200 hover:border-white/30">
+      Add model
+    </button>
+  </div>
+
+  {% elif key == "pricing" %}
+  <div class="rounded-3xl border border-white/10 bg-white/5 p-6">
+    <h2 class="text-lg font-semibold text-white">Pricing tiers</h2>
+    <p class="mt-1 text-sm text-slate-400">Features should be one per line.</p>
+    <div class="mt-4 space-y-4">
+      {% for item in data.get('tiers', []) %}
+      <div class="rounded-2xl border border-white/10 bg-slate-950/50 p-4">
+        <div class="flex items-center justify-between">
+          <p class="text-sm font-semibold text-white">Tier {{ loop.index }}</p>
+          <div class="flex gap-2">
+            <button type="button" onclick="setAction('move_up', {{ loop.index0 }})" class="text-xs uppercase tracking-[0.2em] text-slate-300">Up</button>
+            <button type="button" onclick="setAction('move_down', {{ loop.index0 }})" class="text-xs uppercase tracking-[0.2em] text-slate-300">Down</button>
+            <button type="button" onclick="setAction('remove', {{ loop.index0 }})" class="text-xs uppercase tracking-[0.2em] text-red-200">Remove</button>
+          </div>
+        </div>
+        <div class="mt-3 grid gap-4 md:grid-cols-2">
+          <input name="items-{{ loop.index0 }}-name" value="{{ item.name }}"
+            class="rounded-xl border border-white/10 bg-slate-950/80 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-400/60"
+            placeholder="Name" />
+          <input name="items-{{ loop.index0 }}-price" value="{{ item.price }}"
+            class="rounded-xl border border-white/10 bg-slate-950/80 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-400/60"
+            placeholder="Price" />
+          <input name="items-{{ loop.index0 }}-cadence" value="{{ item.cadence }}"
+            class="rounded-xl border border-white/10 bg-slate-950/80 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-400/60"
+            placeholder="Cadence" />
+          <input name="items-{{ loop.index0 }}-cta" value="{{ item.cta }}"
+            class="rounded-xl border border-white/10 bg-slate-950/80 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-400/60"
+            placeholder="CTA label" />
+          <textarea name="items-{{ loop.index0 }}-description" rows="2"
+            class="md:col-span-2 rounded-xl border border-white/10 bg-slate-950/80 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-400/60"
+            placeholder="Description">{{ item.description }}</textarea>
+          <textarea name="items-{{ loop.index0 }}-features" rows="4"
+            class="md:col-span-2 rounded-xl border border-white/10 bg-slate-950/80 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-400/60"
+            placeholder="One feature per line">{% for feature in item.features %}{{ feature }}{% if not loop.last %}&#10;{% endif %}{% endfor %}</textarea>
+          <label class="flex items-center gap-2 text-sm text-slate-300">
+            <input type="checkbox" name="items-{{ loop.index0 }}-highlighted" {% if item.highlighted %}checked{% endif %}
+              class="h-4 w-4 rounded border-white/20 bg-slate-900 text-cyan-400 focus:ring-cyan-400" />
+            Highlighted
+          </label>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    <button type="button" onclick="setAction('add', null)"
+      class="mt-4 rounded-full border border-white/10 px-4 py-2 text-xs uppercase tracking-[0.3em] text-slate-200 hover:border-white/30">
+      Add tier
+    </button>
+  </div>
+
+  {% elif key == "faq" %}
+  <div class="rounded-3xl border border-white/10 bg-white/5 p-6">
+    <h2 class="text-lg font-semibold text-white">FAQ</h2>
+    <div class="mt-4 space-y-4">
+      {% for item in data.get('items', []) %}
+      <div class="rounded-2xl border border-white/10 bg-slate-950/50 p-4">
+        <div class="flex items-center justify-between">
+          <p class="text-sm font-semibold text-white">Question {{ loop.index }}</p>
+          <div class="flex gap-2">
+            <button type="button" onclick="setAction('move_up', {{ loop.index0 }})" class="text-xs uppercase tracking-[0.2em] text-slate-300">Up</button>
+            <button type="button" onclick="setAction('move_down', {{ loop.index0 }})" class="text-xs uppercase tracking-[0.2em] text-slate-300">Down</button>
+            <button type="button" onclick="setAction('remove', {{ loop.index0 }})" class="text-xs uppercase tracking-[0.2em] text-red-200">Remove</button>
+          </div>
+        </div>
+        <div class="mt-3 grid gap-4 md:grid-cols-2">
+          <input name="items-{{ loop.index0 }}-question" value="{{ item.question }}"
+            class="rounded-xl border border-white/10 bg-slate-950/80 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-400/60"
+            placeholder="Question" />
+          <textarea name="items-{{ loop.index0 }}-answer" rows="3"
+            class="rounded-xl border border-white/10 bg-slate-950/80 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-400/60"
+            placeholder="Answer">{{ item.answer }}</textarea>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    <button type="button" onclick="setAction('add', null)"
+      class="mt-4 rounded-full border border-white/10 px-4 py-2 text-xs uppercase tracking-[0.3em] text-slate-200 hover:border-white/30">
+      Add FAQ
+    </button>
+  </div>
+
+  {% elif key == "cta" %}
+  <div class="rounded-3xl border border-white/10 bg-white/5 p-6">
+    <h2 class="text-lg font-semibold text-white">Call to action</h2>
+    <div class="mt-4 grid gap-4 md:grid-cols-2">
+      <input name="headline" value="{{ data.get('headline', '') }}"
+        class="rounded-xl border border-white/10 bg-slate-950/80 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-400/60"
+        placeholder="Headline" />
+      <input name="subheadline" value="{{ data.get('subheadline', '') }}"
+        class="rounded-xl border border-white/10 bg-slate-950/80 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-400/60"
+        placeholder="Subheadline" />
+      <input name="primary_label" value="{{ data.get('primary_label', '') }}"
+        class="rounded-xl border border-white/10 bg-slate-950/80 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-400/60"
+        placeholder="Primary button label" />
+      <input name="primary_url" value="{{ data.get('primary_url', '') }}"
+        class="rounded-xl border border-white/10 bg-slate-950/80 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-400/60"
+        placeholder="Primary URL" />
+      <input name="secondary_label" value="{{ data.get('secondary_label', '') }}"
+        class="rounded-xl border border-white/10 bg-slate-950/80 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-400/60"
+        placeholder="Secondary button label" />
+      <input name="secondary_url" value="{{ data.get('secondary_url', '') }}"
+        class="rounded-xl border border-white/10 bg-slate-950/80 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-400/60"
+        placeholder="Secondary URL" />
+    </div>
+  </div>
+
+  {% elif key == "seo" %}
+  <div class="rounded-3xl border border-white/10 bg-white/5 p-6">
+    <h2 class="text-lg font-semibold text-white">SEO metadata</h2>
+    <div class="mt-4 space-y-4">
+      <input name="title" value="{{ data.get('title', '') }}"
+        class="w-full rounded-xl border border-white/10 bg-slate-950/80 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-400/60"
+        placeholder="Title" />
+      <textarea name="description" rows="3"
+        class="w-full rounded-xl border border-white/10 bg-slate-950/80 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-400/60"
+        placeholder="Description">{{ data.get('description', '') }}</textarea>
+      <input name="og_image_url" value="{{ data.get('og_image_url', '') }}"
+        class="w-full rounded-xl border border-white/10 bg-slate-950/80 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-400/60"
+        placeholder="Open graph image URL" />
+      <div class="text-xs text-slate-500">
+        <span>Upload new OG image (optional)</span>
+        <input type="file" name="og_image_file" class="mt-2" />
+        {% if data.get('og_image_url') %}
+        <a class="text-cyan-300 hover:underline" href="{{ data.get('og_image_url') }}" target="_blank">View current</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  {% elif key == "contact" %}
+  <div class="rounded-3xl border border-white/10 bg-white/5 p-6">
+    <h2 class="text-lg font-semibold text-white">Contact settings</h2>
+    <div class="mt-4 grid gap-4 md:grid-cols-2">
+      <input name="email" value="{{ data.get('email', '') }}"
+        class="rounded-xl border border-white/10 bg-slate-950/80 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-400/60"
+        placeholder="Email" />
+      <input name="phone" value="{{ data.get('phone', '') }}"
+        class="rounded-xl border border-white/10 bg-slate-950/80 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-400/60"
+        placeholder="Phone" />
+      <input name="address" value="{{ data.get('address', '') }}"
+        class="md:col-span-2 rounded-xl border border-white/10 bg-slate-950/80 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-400/60"
+        placeholder="Address" />
+      <input name="sales_form_url" value="{{ data.get('sales_form_url', '') }}"
+        class="md:col-span-2 rounded-xl border border-white/10 bg-slate-950/80 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-400/60"
+        placeholder="Sales form URL (optional)" />
+    </div>
+  </div>
+
+  {% elif key == "footer" %}
+  <div class="rounded-3xl border border-white/10 bg-white/5 p-6">
+    <h2 class="text-lg font-semibold text-white">Footer</h2>
+    <div class="mt-4 space-y-4">
+      <input name="tagline" value="{{ data.get('tagline', '') }}"
+        class="w-full rounded-xl border border-white/10 bg-slate-950/80 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-400/60"
+        placeholder="Footer tagline" />
+      <div class="space-y-4">
+        {% for item in data.get('columns', []) %}
+        <div class="rounded-2xl border border-white/10 bg-slate-950/50 p-4">
+          <div class="flex items-center justify-between">
+            <p class="text-sm font-semibold text-white">Column {{ loop.index }}</p>
+            <div class="flex gap-2">
+              <button type="button" onclick="setAction('move_up', {{ loop.index0 }})" class="text-xs uppercase tracking-[0.2em] text-slate-300">Up</button>
+              <button type="button" onclick="setAction('move_down', {{ loop.index0 }})" class="text-xs uppercase tracking-[0.2em] text-slate-300">Down</button>
+              <button type="button" onclick="setAction('remove', {{ loop.index0 }})" class="text-xs uppercase tracking-[0.2em] text-red-200">Remove</button>
+            </div>
+          </div>
+          <div class="mt-3 grid gap-4 md:grid-cols-2">
+            <input name="items-{{ loop.index0 }}-title" value="{{ item.title }}"
+              class="rounded-xl border border-white/10 bg-slate-950/80 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-400/60"
+              placeholder="Column title" />
+            <textarea name="items-{{ loop.index0 }}-links" rows="4"
+              class="rounded-xl border border-white/10 bg-slate-950/80 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-400/60"
+              placeholder="Label | URL">{% for link in item.links %}{{ link.label }} | {{ link.url }}{% if not loop.last %}&#10;{% endif %}{% endfor %}</textarea>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      <input name="copyright" value="{{ data.get('copyright', '') }}"
+        class="w-full rounded-xl border border-white/10 bg-slate-950/80 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-400/60"
+        placeholder="Copyright line" />
+    </div>
+    <button type="button" onclick="setAction('add', null)"
+      class="mt-4 rounded-full border border-white/10 px-4 py-2 text-xs uppercase tracking-[0.3em] text-slate-200 hover:border-white/30">
+      Add column
+    </button>
+  </div>
+
+  {% elif key == "social_links" %}
+  <div class="rounded-3xl border border-white/10 bg-white/5 p-6">
+    <h2 class="text-lg font-semibold text-white">Social links</h2>
+    <div class="mt-4 space-y-4">
+      {% for item in data.get('items', []) %}
+      <div class="rounded-2xl border border-white/10 bg-slate-950/50 p-4">
+        <div class="flex items-center justify-between">
+          <p class="text-sm font-semibold text-white">Link {{ loop.index }}</p>
+          <div class="flex gap-2">
+            <button type="button" onclick="setAction('move_up', {{ loop.index0 }})" class="text-xs uppercase tracking-[0.2em] text-slate-300">Up</button>
+            <button type="button" onclick="setAction('move_down', {{ loop.index0 }})" class="text-xs uppercase tracking-[0.2em] text-slate-300">Down</button>
+            <button type="button" onclick="setAction('remove', {{ loop.index0 }})" class="text-xs uppercase tracking-[0.2em] text-red-200">Remove</button>
+          </div>
+        </div>
+        <div class="mt-3 grid gap-4 md:grid-cols-2">
+          <input name="items-{{ loop.index0 }}-label" value="{{ item.label }}"
+            class="rounded-xl border border-white/10 bg-slate-950/80 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-400/60"
+            placeholder="Label" />
+          <input name="items-{{ loop.index0 }}-url" value="{{ item.url }}"
+            class="rounded-xl border border-white/10 bg-slate-950/80 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-400/60"
+            placeholder="URL" />
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    <button type="button" onclick="setAction('add', null)"
+      class="mt-4 rounded-full border border-white/10 px-4 py-2 text-xs uppercase tracking-[0.3em] text-slate-200 hover:border-white/30">
+      Add link
+    </button>
+  </div>
+
+  {% elif key == "developer" %}
+  <div class="rounded-3xl border border-white/10 bg-white/5 p-6">
+    <h2 class="text-lg font-semibold text-white">Developer APIs teaser</h2>
+    <div class="mt-4 grid gap-4 md:grid-cols-2">
+      <input name="headline" value="{{ data.get('headline', '') }}"
+        class="rounded-xl border border-white/10 bg-slate-950/80 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-400/60"
+        placeholder="Headline" />
+      <input name="subheadline" value="{{ data.get('subheadline', '') }}"
+        class="rounded-xl border border-white/10 bg-slate-950/80 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-400/60"
+        placeholder="Subheadline" />
+      <textarea name="code_sample" rows="8"
+        class="md:col-span-2 rounded-xl border border-white/10 bg-slate-950/80 px-3 py-2 font-mono text-xs text-slate-100 focus:outline-none focus:ring-2 focus:ring-cyan-400/60"
+        placeholder="Code sample">{{ data.get('code_sample', '') }}</textarea>
+      <textarea name="tags" rows="3"
+        class="md:col-span-2 rounded-xl border border-white/10 bg-slate-950/80 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-400/60"
+        placeholder="One tag per line">{% for tag in data.get('tags', []) %}{{ tag }}{% if not loop.last %}&#10;{% endif %}{% endfor %}</textarea>
+    </div>
+    <div class="mt-6 space-y-4">
+      {% for item in data.get('cards', []) %}
+      <div class="rounded-2xl border border-white/10 bg-slate-950/50 p-4">
+        <div class="flex items-center justify-between">
+          <p class="text-sm font-semibold text-white">Card {{ loop.index }}</p>
+          <div class="flex gap-2">
+            <button type="button" onclick="setAction('move_up', {{ loop.index0 }})" class="text-xs uppercase tracking-[0.2em] text-slate-300">Up</button>
+            <button type="button" onclick="setAction('move_down', {{ loop.index0 }})" class="text-xs uppercase tracking-[0.2em] text-slate-300">Down</button>
+            <button type="button" onclick="setAction('remove', {{ loop.index0 }})" class="text-xs uppercase tracking-[0.2em] text-red-200">Remove</button>
+          </div>
+        </div>
+        <div class="mt-3 grid gap-4 md:grid-cols-2">
+          <input name="cards-{{ loop.index0 }}-title" value="{{ item.title }}"
+            class="rounded-xl border border-white/10 bg-slate-950/80 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-400/60"
+            placeholder="Title" />
+          <textarea name="cards-{{ loop.index0 }}-description" rows="2"
+            class="rounded-xl border border-white/10 bg-slate-950/80 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-400/60"
+            placeholder="Description">{{ item.description }}</textarea>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    <button type="button" onclick="setAction('add', null)"
+      class="mt-4 rounded-full border border-white/10 px-4 py-2 text-xs uppercase tracking-[0.3em] text-slate-200 hover:border-white/30">
+      Add card
+    </button>
+  </div>
+
+  {% else %}
+  <div class="rounded-3xl border border-white/10 bg-white/5 p-6">
+    <p class="text-sm text-slate-400">No editor available for this content key.</p>
+  </div>
+  {% endif %}
+
+  <div class="flex flex-wrap items-center gap-3">
+    <button type="submit"
+      class="rounded-xl border border-cyan-400/40 bg-cyan-500/20 px-5 py-2 text-sm font-semibold text-cyan-100 hover:bg-cyan-400/30">
+      Save changes
+    </button>
+    <a href="/admin" class="text-sm text-slate-300 hover:text-white">Cancel</a>
+  </div>
+</form>
+
+<script>
+  function setAction(action, index) {
+    const actionInput = document.getElementById("action-input");
+    const indexInput = document.getElementById("index-input");
+    actionInput.value = action || "";
+    indexInput.value = index !== null && index !== undefined ? index : "";
+    document.getElementById("content-form").submit();
+  }
+</script>
+{% endblock %}

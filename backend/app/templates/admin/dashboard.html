@@ -1,0 +1,31 @@
+{% extends "admin/base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<h1 class="text-2xl font-semibold text-white">Content Dashboard</h1>
+<p class="mt-2 text-sm text-slate-400">Manage every section shown on the NEOFORM homepage.</p>
+
+<div class="mt-8 overflow-hidden rounded-3xl border border-white/10 bg-white/5">
+  <table class="min-w-full divide-y divide-white/10 text-sm">
+    <thead class="bg-slate-900/60 text-xs uppercase tracking-[0.3em] text-slate-400">
+      <tr>
+        <th class="px-6 py-4 text-left">Key</th>
+        <th class="px-6 py-4 text-left">Last Updated</th>
+        <th class="px-6 py-4 text-right">Action</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-white/10">
+      {% for row in content_rows %}
+      <tr class="hover:bg-white/5">
+        <td class="px-6 py-4 font-medium text-white">{{ row.key }}</td>
+        <td class="px-6 py-4 text-slate-400">{{ row.updated_at or 'Never' }}</td>
+        <td class="px-6 py-4 text-right">
+          <a href="/admin/content/{{ row.key }}"
+             class="rounded-full border border-white/10 px-4 py-2 text-xs uppercase tracking-[0.3em] text-slate-200 hover:border-white/30">Edit</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

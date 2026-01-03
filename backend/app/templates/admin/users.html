@@ -1,0 +1,70 @@
+{% extends "admin/base.html" %}
+{% block title %}Users{% endblock %}
+
+{% block content %}
+<div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+  <div>
+    <h1 class="text-2xl font-semibold text-white">User Management</h1>
+    <p class="mt-2 text-sm text-slate-400">Admins can create and manage editor access.</p>
+  </div>
+  <a href="/admin" class="text-sm text-slate-300 hover:text-white">Back to dashboard</a>
+</div>
+
+{% if request.query_params.get('error') == 'exists' %}
+<div class="mt-4 rounded-2xl border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-amber-200">
+  A user with that email already exists.
+</div>
+{% endif %}
+
+<div class="mt-6 rounded-3xl border border-white/10 bg-white/5 p-6">
+  <h2 class="text-lg font-semibold text-white">Create new user</h2>
+  <form class="mt-4 grid gap-4 md:grid-cols-[2fr,1fr,1fr,auto]" method="post" action="/admin/users">
+    <input name="email" type="email" required placeholder="email@neoform.ai"
+      class="w-full rounded-xl border border-white/10 bg-slate-950/80 px-4 py-2 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-400/60" />
+    <input name="password" type="password" required placeholder="Temporary password"
+      class="w-full rounded-xl border border-white/10 bg-slate-950/80 px-4 py-2 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-400/60" />
+    <select name="role"
+      class="w-full rounded-xl border border-white/10 bg-slate-950/80 px-4 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-400/60">
+      <option value="editor">Editor</option>
+      <option value="admin">Admin</option>
+    </select>
+    <button type="submit"
+      class="rounded-xl border border-cyan-400/40 bg-cyan-500/20 px-4 py-2 text-sm font-semibold text-cyan-100 hover:bg-cyan-400/30">
+      Add user
+    </button>
+  </form>
+</div>
+
+<div class="mt-8 space-y-4">
+  {% for row in users %}
+  <form method="post" action="/admin/users/{{ row.id }}"
+    class="rounded-3xl border border-white/10 bg-white/5 p-6">
+    <div class="grid gap-4 md:grid-cols-[2fr,1fr,1fr,auto]">
+      <div>
+        <p class="text-sm font-semibold text-white">{{ row.email }}</p>
+        <p class="mt-1 text-xs text-slate-500">Created {{ row.created_at }}</p>
+      </div>
+      <div>
+        <label class="text-xs uppercase tracking-[0.3em] text-slate-400">Role</label>
+        <select name="role"
+          class="mt-2 w-full rounded-xl border border-white/10 bg-slate-950/80 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-400/60">
+          <option value="admin" {% if row.role == 'admin' %}selected{% endif %}>Admin</option>
+          <option value="editor" {% if row.role == 'editor' %}selected{% endif %}>Editor</option>
+        </select>
+      </div>
+      <div class="flex items-center gap-3">
+        <input id="active-{{ row.id }}" name="is_active" type="checkbox" {% if row.is_active %}checked{% endif %}
+          class="h-4 w-4 rounded border-white/20 bg-slate-900 text-cyan-400 focus:ring-cyan-400" />
+        <label for="active-{{ row.id }}" class="text-sm text-slate-300">Active</label>
+      </div>
+      <div class="flex items-center justify-end">
+        <button type="submit"
+          class="rounded-xl border border-white/10 px-4 py-2 text-xs uppercase tracking-[0.3em] text-slate-200 hover:border-white/30">
+          Update
+        </button>
+      </div>
+    </div>
+  </form>
+  {% endfor %}
+</div>
+{% endblock %}
